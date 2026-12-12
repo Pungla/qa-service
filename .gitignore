@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+bin/
+.idea/
+*.iml
+.vscode/
+*.log
+
+# локальные настройки с паролями (если кто-то положил рядом с проектом)
+/application.properties
