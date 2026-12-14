@@ -1,0 +1,71 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'ru.hackathon'
+version = '1.0.0'
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // HTTP-сервер (лёгкая библиотека, не фреймворк)
+    implementation 'io.javalin:javalin:6.7.0'
+
+    // JSON
+    implementation 'com.fasterxml.jackson.core:jackson-databind:2.23.1'
+    implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.1'
+
+    // База данных: драйвер PostgreSQL и пул соединений
+    implementation 'org.postgresql:postgresql:42.7.15'
+    implementation 'com.zaxxer:HikariCP:7.1.0'
+
+    // Логи
+    implementation 'org.slf4j:slf4j-simple:2.0.17'
+
+    // Тесты: JUnit 5, в тестах H2 в режиме совместимости с PostgreSQL
+    testImplementation platform('org.junit:junit-bom:5.14.5')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    testImplementation 'com.h2database:h2:2.3.232'
+}
+
+application {
+    mainClass = 'ru.hackathon.qaservice.Main'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+// Один jar со всеми зависимостями: java -jar build/libs/qa-service-1.0.0-all.jar
+tasks.register('fatJar', Jar) {
+    group = 'build'
+    description = 'Собирает исполняемый jar со всеми зависимостями'
+    archiveClassifier = 'all'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    manifest {
+        attributes 'Main-Class': 'ru.hackathon.qaservice.Main'
+    }
+    from sourceSets.main.output
+    dependsOn configurations.runtimeClasspath
+    from {
+        configurations.runtimeClasspath.findAll { it.name.endsWith('.jar') }.collect { zipTree(it) }
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA', 'module-info.class', 'META-INF/versions/*/module-info.class'
+}
