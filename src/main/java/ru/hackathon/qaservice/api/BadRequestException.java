@@ -1,0 +1,18 @@
+package ru.hackathon.qaservice.api;
+
+/**
+ * Запрос не удалось разобрать (пустое тело, битый JSON, неизвестное поле).
+ */
+public class BadRequestException extends RuntimeException {
+
+    private final String code;
+
+    public BadRequestException(String code, String message) {
+        super(message);
+        this.code = code;
+    }
+
+    public String code() {
+        return code;
+    }
+}
