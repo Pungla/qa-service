@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QA-сервис: Survey Studio и «Тет-о-твет»</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>QA-сервис</h1>
+    <p>Проверка цепочки Survey Studio &rarr; «Тет-о-твет». Всё, что есть на странице, доступно и через REST API.</p>
+</header>
+
+<main>
+    <section class="card" id="new-run">
+        <h2>Новый запуск</h2>
+        <div class="form">
+            <label>Проект
+                <select id="project"></select>
+            </label>
+            <label>Сценарий
+                <select id="scenario"></select>
+            </label>
+            <label>Тестовый профиль
+                <select id="profile"></select>
+            </label>
+            <label>Ожидаемый статус
+                <select id="expected-status">
+                    <option value="rewarded">rewarded</option>
+                    <option value="no_reward">no_reward</option>
+                </select>
+            </label>
+            <label>Ожидаемая сумма
+                <input id="expected-amount" type="number" min="0" step="1">
+            </label>
+        </div>
+        <p class="hint" id="scenario-info"></p>
+        <div class="buttons">
+            <button id="btn-create">Создать</button>
+            <button id="btn-create-run" class="primary">Создать и выполнить</button>
+        </div>
+        <p class="message" id="form-message"></p>
+    </section>
+
+    <section class="card" id="run-view" hidden>
+        <h2>Запуск <span id="run-id" class="mono"></span></h2>
+        <div id="run-summary"></div>
+        <div class="buttons">
+            <button id="btn-execute">Выполнить</button>
+            <button id="btn-repeat">Повторить проверку</button>
+        </div>
+        <h3>Ошибки</h3>
+        <div id="run-errors"></div>
+        <h3>Журнал</h3>
+        <div class="table-wrap">
+            <table id="journal">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Время</th>
+                    <th>Этап</th>
+                    <th>Источник</th>
+                    <th>Ожидалось</th>
+                    <th>Фактически</th>
+                    <th>Результат</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" id="summary">
+        <h2>Сводка по проекту</h2>
+        <div class="counters" id="counters"></div>
+        <h3>Обнаруженные ошибки</h3>
+        <div class="table-wrap">
+            <table id="summary-errors">
+                <thead>
+                <tr>
+                    <th>Запуск</th>
+                    <th>Сценарий</th>
+                    <th>Этап</th>
+                    <th>Код</th>
+                    <th>Описание</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" id="history">
+        <h2>История запусков</h2>
+        <div class="table-wrap">
+            <table id="history-table">
+                <thead>
+                <tr>
+                    <th>Создан</th>
+                    <th>Сценарий</th>
+                    <th>Статус</th>
+                    <th>Ожидалось</th>
+                    <th>Фактически</th>
+                    <th>Этап ошибки</th>
+                    <th>QA_Run_ID</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
