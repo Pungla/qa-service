@@ -1,0 +1,206 @@
+### Запросы для HTTP Client в IntelliJ IDEA (файл можно открыть и выполнять по одному).
+### Идентификаторы созданных запусков сохраняются в переменные и подставляются в следующие запросы.
+
+@host = http://localhost:8080
+
+### Проверка, что сервис запущен
+GET {{host}}/api/health
+
+### Справочники: проекты, сценарии проекта P1, тестовые профили
+GET {{host}}/api/projects
+
+###
+GET {{host}}/api/projects/P1/scenarios
+
+###
+GET {{host}}/api/profiles
+
+
+### ===== Сценарий 1: успешное прохождение с вознаграждением =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S1",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s1", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s1}}/execute
+
+###
+GET {{host}}/api/runs/{{s1}}/journal
+
+
+### ===== Сценарий 2: завершение без вознаграждения =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S2",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s2", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s2}}/execute
+
+
+### ===== Сценарий 3: нет события возврата =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S3",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s3", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s3}}/execute
+
+###
+GET {{host}}/api/runs/{{s3}}/journal
+
+
+### ===== Сценарий 4: в возврате нет ivId =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S4",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s4", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s4}}/execute
+
+
+### ===== Сценарий 5, вариант 1: неверный статус =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S5A",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s5a", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s5a}}/execute
+
+
+### ===== Сценарий 5, вариант 2: неверная сумма =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S5B",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s5b", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s5b}}/execute
+
+
+### ===== Изменённая ожидаемая сумма: эмулятор начислит 100, а мы ждём 200 =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S1",
+  "profileId": "PR1",
+  "expectedStatus": "rewarded",
+  "expectedAmount": 200
+}
+
+> {% client.global.set("changed", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{changed}}/execute
+
+
+### ===== Повторы =====
+### Повторный execute завершённого запуска -> 409
+POST {{host}}/api/runs/{{s1}}/execute
+
+### Повтор проверки -> новый QA_Run_ID, старый журнал не меняется
+POST {{host}}/api/runs/{{s3}}/repeat
+
+###
+GET {{host}}/api/runs/{{s3}}
+
+
+### ===== История и сводка =====
+GET {{host}}/api/projects/P1/runs
+
+###
+GET {{host}}/api/projects/P1/summary
+
+
+### ===== Доп. задание: нет ответа Survey Studio и повторная передача =====
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S6",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s6", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s6}}/execute
+
+###
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P1",
+  "scenarioId": "S7",
+  "profileId": "PR1"
+}
+
+> {% client.global.set("s7", response.body.qaRunId); %}
+
+###
+POST {{host}}/api/runs/{{s7}}/execute
+
+
+### ===== Ошибки API =====
+### Неизвестный проект -> 404
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{
+  "projectId": "P9",
+  "scenarioId": "S1",
+  "profileId": "PR1"
+}
+
+### Битый JSON -> 400
+POST {{host}}/api/runs
+Content-Type: application/json
+
+{ "projectId": "P1",
+
+### Неизвестный запуск -> 404
+GET {{host}}/api/runs/00000000-0000-0000-0000-000000000000
