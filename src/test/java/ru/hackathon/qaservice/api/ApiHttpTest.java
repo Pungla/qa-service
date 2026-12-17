@@ -2,11 +2,10 @@ package ru.hackathon.qaservice.api;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import ru.hackathon.qaservice.QaApplication;
-import ru.hackathon.qaservice.TestEnv;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -14,6 +13,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.ArrayList;
 import java.util.List;
+
+import ru.hackathon.qaservice.QaApplication;
+import ru.hackathon.qaservice.TestEnv;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -118,6 +120,10 @@ class ApiHttpTest {
 
     @Test
     void badRequestsGiveClearErrors() throws Exception {
+        final var fields = "{\"projectId\":\"P1\",\"scenarioId\":\"S1\",\"profileId\":\"PR1\"";
+        assertError(send("POST", "/api/runs", fields + "} {}"), 400, "BAD_JSON");
+        assertError(send("POST", "/api/runs", fields + ",\"scenarioId\":\"S2\"}"), 400, "BAD_JSON");
+        assertError(send("POST", "/api/runs", fields + ",\"expectedAmount\":\"100\"}"), 400, "BAD_JSON");
         assertError(send("POST", "/api/runs", "{not json"), 400, "BAD_JSON");
         assertError(send("POST", "/api/runs", ""), 400, "EMPTY_BODY");
         assertError(send("POST", "/api/runs", "{\"projectId\":\"P1\",\"scenarioId\":\"S1\",\"profileId\":\"PR1\",\"foo\":1}"), 400, "BAD_JSON");
@@ -174,9 +180,11 @@ class ApiHttpTest {
 
     private static HttpResponse<String> send(String method, String path, String body) throws Exception {
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
-                .header("Content-Type", "application/json")
-                .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
-                .build();
+            .header("Content-Type", "application/json")
+            .method(method, body == null
+                ? HttpRequest.BodyPublishers.noBody()
+                : HttpRequest.BodyPublishers.ofString(body))
+            .build();
         return http.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
