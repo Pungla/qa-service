@@ -3,14 +3,15 @@ package ru.hackathon.qaservice.emulator;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import ru.hackathon.qaservice.emulator.surveystudio.SurveyStudioEmulator;
-import ru.hackathon.qaservice.emulator.tetotvet.TetOtvetEmulator;
 
 import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+
+import ru.hackathon.qaservice.emulator.surveystudio.SurveyStudioEmulator;
+import ru.hackathon.qaservice.emulator.tetotvet.TetOtvetEmulator;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -51,7 +52,7 @@ class EmulatorTest {
         List<EmulatorEvent> events = run(true, FailureType.NONE, null);
 
         assertEquals(List.of(INTERVIEW_CREATED, SURVEY_STARTED, SURVEY_COMPLETED, RESULT_SENT,
-                RESULT_ACCEPTED, STATUS_ASSIGNED, REWARD_DETERMINED), types(events));
+            RESULT_ACCEPTED, STATUS_ASSIGNED, REWARD_DETERMINED), types(events));
         assertEquals(Source.TET_O_TVET, events.get(0).source());
         assertEquals(Source.SURVEY_STUDIO, events.get(1).source());
 
@@ -93,7 +94,7 @@ class EmulatorTest {
         Map<?, ?> message = (Map<?, ?>) first(events, RESULT_SENT).data().get("message");
         assertFalse(message.containsKey("ivId"));
         assertEquals(List.of(INTERVIEW_CREATED, SURVEY_STARTED, SURVEY_COMPLETED, RESULT_SENT, RESULT_REJECTED),
-                types(events));
+            types(events));
         assertTrue(first(events, RESULT_REJECTED).data().get("reason").toString().contains("ivId"));
     }
 
@@ -129,8 +130,19 @@ class EmulatorTest {
         List<EmulatorEvent> events = run(true, FailureType.DUPLICATE_CALLBACK, null);
 
         assertEquals(List.of(INTERVIEW_CREATED, SURVEY_STARTED, SURVEY_COMPLETED,
-                RESULT_SENT, RESULT_ACCEPTED, STATUS_ASSIGNED, REWARD_DETERMINED,
-                RESULT_SENT, RESULT_DUPLICATE), types(events));
+            RESULT_SENT, RESULT_ACCEPTED, STATUS_ASSIGNED, REWARD_DETERMINED,
+            RESULT_SENT, RESULT_DUPLICATE), types(events));
+    }
+
+    @Test
+    void shouldRejectResultWhenInterviewIdIsMissing() {
+        final var events = run(true, FailureType.MISSING_PARAM, "InterviewUUID");
+
+        final var rejection = first(events, RESULT_REJECTED);
+
+        assertEquals("отсутствует обязательный параметр InterviewUUID", rejection.data().get("reason"));
+        assertEquals(List.of(INTERVIEW_CREATED, SURVEY_STARTED, SURVEY_COMPLETED,
+            RESULT_SENT, RESULT_REJECTED), types(events));
     }
 
     @Test
