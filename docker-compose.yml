@@ -1,15 +1,17 @@
-# PostgreSQL для QA-сервиса, если не хочется ставить его локально.
-# Запуск: docker compose up -d
 services:
   postgres:
-    image: postgres:16
-    container_name: qa-service-db
+    image: postgres:16-alpine
     environment:
       POSTGRES_DB: qa_service
       POSTGRES_USER: qa
       POSTGRES_PASSWORD: qa
     ports:
-      - "5432:5432"
+      - "127.0.0.1:${QA_DB_PORT:-5432}:5432"
+    healthcheck:
+      test: [ "CMD", "pg_isready", "-h", "127.0.0.1", "-U", "qa", "-d", "qa_service" ]
+      interval: 2s
+      timeout: 3s
+      retries: 20
     volumes:
       - qa-pgdata:/var/lib/postgresql/data
 
