@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Точка приёма возврата результата в «Тет-о-твет».
+ * Точка приёма возврата результата в "Тет-о-твет".
  */
 public interface ResultReceiver {
 

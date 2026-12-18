@@ -3,7 +3,7 @@ package ru.hackathon.qaservice.emulator;
 import java.util.List;
 
 /**
- * Survey Studio с точки зрения «Тет-о-твет».
+ * Survey Studio с точки зрения "Тет-о-твет".
  */
 public interface SurveyStudioSystem {
 
@@ -14,9 +14,9 @@ public interface SurveyStudioSystem {
     CompletedSurvey completeSurvey(String ivId);
 
     /**
-     * Возврат результата в «Тет-о-твет» по адресу returnTo из запроса начала прохождения.
+     * Возврат результата в "Тет-о-твет" по адресу returnTo из запроса начала прохождения.
      *
-     * @return события этого шага (в том числе ответ «Тет-о-твет» на сообщение)
+     * @return события этого шага (в том числе ответ "Тет-о-твет" на сообщение)
      */
     List<EmulatorEvent> returnResult(String ivId);
 }

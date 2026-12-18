@@ -3,7 +3,7 @@ package ru.hackathon.qaservice.emulator;
 import java.util.List;
 
 /**
- * Поля сообщения возврата из Survey Studio в «Тет-о-твет» (учебный контракт, п. 2.3 ТЗ).
+ * Поля сообщения возврата из Survey Studio в "Тет-о-твет" (учебный контракт, п. 2.3 ТЗ).
  */
 public final class ResultFields {
 

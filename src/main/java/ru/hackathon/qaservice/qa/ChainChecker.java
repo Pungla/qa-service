@@ -27,10 +27,10 @@ import ru.hackathon.qaservice.qa.model.Stage;
  * Сравнивает ожидаемый результат запуска с фактическими событиями эмуляторов и строит журнал.
  * <p>
  * Вердикт строится только по событиям и по ожидаемым значениям из настроек запуска. Номер сценария и тип сбоя здесь не используются, готового
- * признака «успешно» от эмуляторов нет.
+ * признака "успешно" от эмуляторов нет.
  * <p>
- * Этапы проверяются по порядку цепочки. Если обязательного события нет, это ошибка, а все следующие отсутствующие события помечаются как «этап не
- * выполнялся» (следствие первой ошибки, а не новые ошибки).
+ * Этапы проверяются по порядку цепочки. Если обязательного события нет, это ошибка, а все следующие отсутствующие события помечаются как "этап не
+ * выполнялся" (следствие первой ошибки, а не новые ошибки).
  */
 public class ChainChecker {
 
@@ -88,7 +88,7 @@ public class ChainChecker {
 
         CheckReport run(String emulatorFailure) {
             if (emulatorFailure != null) {
-                String message = "Вызов эмулятора «Тет-о-твет» завершился ошибкой: " + emulatorFailure;
+                String message = "Вызов эмулятора \"Тет-о-твет\" завершился ошибкой: " + emulatorFailure;
                 add(Stage.SURVEY_START, Source.QA_SERVICE, null, checkTime,
                     "Эмулятор отвечает без ошибок", message, CheckResult.MISMATCH, message, null);
                 error(Stage.SURVEY_START, ErrorCode.EMULATOR_FAILURE, message, "ответ эмулятора", emulatorFailure);
@@ -115,14 +115,14 @@ public class ChainChecker {
             return new CheckReport(List.copyOf(entries), List.copyOf(errors), status, errorStage, actual);
         }
 
-        // ---------- Начало прохождения: «Тет-о-твет» создаёт InterviewUUID ----------
+        // ---------- Начало прохождения: "Тет-о-твет" создаёт InterviewUUID ----------
 
         private void checkInterviewCreated() {
-            String expected = "«Тет-о-твет» создаёт InterviewUUID и передаёт данные в Survey Studio";
+            String expected = "\"Тет-о-твет\" создаёт InterviewUUID и передаёт данные в Survey Studio";
             EmulatorEvent event = take(EventType.INTERVIEW_CREATED);
             if (event == null) {
                 missing(Stage.SURVEY_START, Source.TET_O_TVET, EventType.INTERVIEW_CREATED, expected,
-                    ErrorCode.MISSING_EVENT, "Эмулятор «Тет-о-твет» не создал прохождение (нет InterviewUUID)");
+                    ErrorCode.MISSING_EVENT, "Эмулятор \"Тет-о-твет\" не создал прохождение (нет InterviewUUID)");
                 return;
             }
             interviewUuid = event.interviewUuid();
@@ -145,7 +145,7 @@ public class ChainChecker {
                 reason = text(noResponse.data().get("reason"));
                 add(Stage.SURVEY_START, noResponse.source(), noResponse.type(), noResponse.time(),
                     "Survey Studio отвечает на запрос начала прохождения",
-                    "«Тет-о-твет» не получил ответ от Survey Studio: " + reason,
+                    "\"Тет-о-твет\" не получил ответ от Survey Studio: " + reason,
                     CheckResult.INFO, null, noResponse.data());
             }
 
@@ -210,20 +210,20 @@ public class ChainChecker {
                 "survey_status=" + status + ", reward_eligible=" + eligible, statusProblems);
         }
 
-        // ---------- Возврат в «Тет-о-твет» ----------
+        // ---------- Возврат в "Тет-о-твет" ----------
 
         private void checkResultReturn() {
-            String expected = "Survey Studio формирует событие возврата результата в «Тет-о-твет»";
+            String expected = "Survey Studio формирует событие возврата результата в \"Тет-о-твет\"";
             EmulatorEvent event = take(EventType.RESULT_SENT);
             if (event == null) {
                 missing(Stage.RESULT_RETURN, Source.SURVEY_STUDIO, EventType.RESULT_SENT, expected,
-                    ErrorCode.MISSING_EVENT, "Событие возврата в «Тет-о-твет» не сформировано после завершения опроса");
+                    ErrorCode.MISSING_EVENT, "Событие возврата в \"Тет-о-твет\" не сформировано после завершения опроса");
                 return;
             }
             resultEvent = event;
             resultMessage = messageOf(event);
             compare(Stage.RESULT_RETURN, event, expected,
-                "Событие возврата сформировано и отправлено в «Тет-о-твет»", eventProblems(event));
+                "Событие возврата сформировано и отправлено в \"Тет-о-твет\"", eventProblems(event));
         }
 
         // ---------- Передача параметров ----------
@@ -298,7 +298,7 @@ public class ChainChecker {
             }
         }
 
-        // ---------- Обработка в «Тет-о-твет» ----------
+        // ---------- Обработка в "Тет-о-твет" ----------
 
         private void checkProcessing() {
             String expectedStatus = "status=" + run.expected().status();
@@ -310,12 +310,12 @@ public class ChainChecker {
             }
 
             String expectedReaction = parametersOk
-                ? "«Тет-о-твет» принимает сообщение к обработке"
-                : "«Тет-о-твет» отклоняет сообщение с некорректными параметрами";
+                ? "\"Тет-о-твет\" принимает сообщение к обработке"
+                : "\"Тет-о-твет\" отклоняет сообщение с некорректными параметрами";
             EmulatorEvent response = take(EventType.RESULT_ACCEPTED, EventType.RESULT_REJECTED, EventType.RESULT_DUPLICATE);
             if (response == null) {
                 missing(Stage.PROCESSING, Source.TET_O_TVET, EventType.RESULT_ACCEPTED, expectedReaction,
-                    ErrorCode.MISSING_EVENT, "«Тет-о-твет» не отреагировал на событие возврата");
+                    ErrorCode.MISSING_EVENT, "\"Тет-о-твет\" не отреагировал на событие возврата");
                 return;
             }
 
@@ -324,11 +324,11 @@ public class ChainChecker {
                 if (!parametersOk) {
                     // ожидаемая реакция на ошибку передачи параметров, новой ошибки здесь нет
                     add(Stage.PROCESSING, response.source(), response.type(), response.time(), expectedStatus,
-                        "Сообщение отклонено «Тет-о-твет» (" + reason + "). Статус и вознаграждение не определялись",
+                        "Сообщение отклонено \"Тет-о-твет\" (" + reason + "). Статус и вознаграждение не определялись",
                         CheckResult.SKIPPED, null, response.data());
                     breakChain(Stage.PARAMETERS);
                 } else {
-                    String message = "«Тет-о-твет» отклонил корректное сообщение: " + reason;
+                    String message = "\"Тет-о-твет\" отклонил корректное сообщение: " + reason;
                     add(Stage.PROCESSING, response.source(), response.type(), response.time(), expectedReaction,
                         "Сообщение отклонено: " + reason, CheckResult.MISMATCH, message, response.data());
                     error(Stage.PROCESSING, ErrorCode.UNEXPECTED_REJECT, message, expectedReaction, reason);
@@ -341,7 +341,7 @@ public class ChainChecker {
                 compare(Stage.PROCESSING, response, expectedReaction,
                     "Сообщение принято к обработке", eventProblems(response));
             } else {
-                String message = "«Тет-о-твет» принял сообщение с некорректными параметрами";
+                String message = "\"Тет-о-твет\" принял сообщение с некорректными параметрами";
                 add(Stage.PROCESSING, response.source(), response.type(), response.time(), expectedReaction,
                     "Сообщение принято к обработке", CheckResult.MISMATCH, message, response.data());
                 error(Stage.PROCESSING, ErrorCode.INVALID_ACCEPTED, message, expectedReaction, "сообщение принято");
@@ -350,7 +350,7 @@ public class ChainChecker {
             EmulatorEvent statusEvent = take(EventType.STATUS_ASSIGNED);
             if (statusEvent == null) {
                 missing(Stage.PROCESSING, Source.TET_O_TVET, EventType.STATUS_ASSIGNED, expectedStatus,
-                    ErrorCode.MISSING_EVENT, "«Тет-о-твет» не присвоил итоговый статус прохождения");
+                    ErrorCode.MISSING_EVENT, "\"Тет-о-твет\" не присвоил итоговый статус прохождения");
                 return;
             }
             actualStatus = text(statusEvent.data().get("status"));
@@ -375,7 +375,7 @@ public class ChainChecker {
             EmulatorEvent event = take(EventType.REWARD_DETERMINED);
             if (event == null) {
                 missing(Stage.REWARD, Source.TET_O_TVET, EventType.REWARD_DETERMINED, expected,
-                    ErrorCode.MISSING_EVENT, "«Тет-о-твет» не определил вознаграждение");
+                    ErrorCode.MISSING_EVENT, "\"Тет-о-твет\" не определил вознаграждение");
                 return;
             }
 
@@ -421,7 +421,7 @@ public class ChainChecker {
                         "Повторное сообщение не обрабатывается и не даёт второго начисления",
                         event.type().title() + ": " + text(event.data().get("reason")), CheckResult.OK, null, event.data());
                     case RESULT_ACCEPTED, STATUS_ASSIGNED ->
-                        duplicateProcessing(Stage.PROCESSING, event, "«Тет-о-твет» повторно обработал результат прохождения");
+                        duplicateProcessing(Stage.PROCESSING, event, "\"Тет-о-твет\" повторно обработал результат прохождения");
                     case REWARD_DETERMINED -> duplicateProcessing(Stage.REWARD, event,
                         "Вознаграждение определено повторно (amount=" + event.data().get("amount")
                             + "), возможно двойное начисление");

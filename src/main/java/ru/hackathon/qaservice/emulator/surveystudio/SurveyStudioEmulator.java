@@ -26,14 +26,14 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Эмулятор Survey Studio.
- * Начинает и завершает тестовое прохождение, формирует результат и возвращает его в «Тет-о-твет».
+ * Начинает и завершает тестовое прохождение, формирует результат и возвращает его в "Тет-о-твет".
  * Здесь воспроизводятся сбои NO_CALLBACK, MISSING_PARAM, NO_RESPONSE и DUPLICATE_CALLBACK.
  */
 public class SurveyStudioEmulator implements SurveyStudioSystem {
 
     private static final Logger log = LoggerFactory.getLogger(SurveyStudioEmulator.class);
 
-    /** Сколько максимум «висим» при сбое NO_RESPONSE. Обычно раньше срабатывает тайм-аут «Тет-о-твет». */
+    /** Сколько максимум "висим" при сбое NO_RESPONSE. Обычно раньше срабатывает тайм-аут "Тет-о-твет". */
     private static final long NO_RESPONSE_HANG_MS = 30_000;
 
     /** Открытые прохождения: ivId -> данные из запроса начала. */
@@ -102,7 +102,7 @@ public class SurveyStudioEmulator implements SurveyStudioSystem {
             data.put("attempt", attempt);
             data.put("message", new LinkedHashMap<>(message));
             events.add(event(EventType.RESULT_SENT, request, ivId, data));
-            // «отправка» по ссылке возврата - это просто вызов метода «Тет-о-твет»
+            // "отправка" по ссылке возврата - это просто вызов метода "Тет-о-твет"
             events.addAll(request.returnTo().acceptResult(new LinkedHashMap<>(message)));
         }
         return events;
