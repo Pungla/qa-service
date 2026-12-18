@@ -41,7 +41,7 @@ class AdditionalScenariosTest {
         RunDetails result = env.createAndExecute("S6");
         long elapsedMs = (System.nanoTime() - started) / 1_000_000;
 
-        // запуск не висит в «Ожидает проверки», а завершается с ошибкой
+        // запуск не висит в "Ожидает проверки", а завершается с ошибкой
         assertEquals(RunStatus.ERROR, result.run().status());
         assertEquals(Stage.SURVEY_START, result.run().errorStage());
         assertEquals(List.of(ErrorCode.NO_RESPONSE), codes(result));
