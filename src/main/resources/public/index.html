@@ -5,13 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon"
           href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23165587'/%3E%3Cpath d='M7 16l6 6 12-13' fill='none' stroke='white' stroke-width='4'/%3E%3C/svg%3E">
-    <title>QA-сервис: Survey Studio и «Тет-о-твет»</title>
+    <title>QA-сервис: Survey Studio и "Тет-о-твет"</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header>
     <h1>QA-сервис</h1>
-    <p>Проверка возврата результатов из Survey Studio в «Тет-о-твет»</p>
+    <p>Проверка возврата результатов из Survey Studio в "Тет-о-твет"</p>
 </header>
 
 <main>
@@ -34,7 +34,7 @@
                 </select>
             </label>
             <label>Ожидаемая сумма
-                <input id="expected-amount" type="number" min="0" step="1">
+                <input id="expected-amount" type="text" inputmode="numeric" aria-describedby="form-message">
             </label>
         </div>
         <p class="hint" id="scenario-info"></p>
@@ -42,7 +42,7 @@
             <button id="btn-create">Создать</button>
             <button id="btn-create-run" class="primary">Создать и выполнить</button>
         </div>
-        <p class="message" id="form-message"></p>
+        <p class="message" id="form-message" aria-live="polite"></p>
     </section>
 
     <section class="card" id="run-view" hidden>
