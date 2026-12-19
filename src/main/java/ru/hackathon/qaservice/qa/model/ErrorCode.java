@@ -5,6 +5,7 @@ package ru.hackathon.qaservice.qa.model;
  */
 public enum ErrorCode {
     MISSING_EVENT("Отсутствует обязательное событие"),
+    EVENT_OUT_OF_ORDER("Нарушена последовательность событий"),
     NO_RESPONSE("Нет ответа эмулятора"),
     EMULATOR_FAILURE("Сбой при вызове эмулятора"),
     ID_MISMATCH("Событие не связано с запуском"),

@@ -1,6 +1,15 @@
 package ru.hackathon.qaservice.qa;
 
 import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
 import ru.hackathon.qaservice.emulator.EmulationSettings;
 import ru.hackathon.qaservice.emulator.EmulatorEvent;
 import ru.hackathon.qaservice.emulator.EventType;
@@ -16,13 +25,6 @@ import ru.hackathon.qaservice.qa.model.RunError;
 import ru.hackathon.qaservice.qa.model.RunStatus;
 import ru.hackathon.qaservice.qa.model.Stage;
 
-import java.time.Clock;
-import java.time.OffsetDateTime;
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static ru.hackathon.qaservice.emulator.EventType.INTERVIEW_CREATED;
@@ -35,8 +37,7 @@ import static ru.hackathon.qaservice.emulator.EventType.SURVEY_COMPLETED;
 import static ru.hackathon.qaservice.emulator.EventType.SURVEY_STARTED;
 
 /**
- * Проверка модуля сравнения отдельно от эмуляторов: события собираем руками,
- * поэтому можно проверить случаи, которых нет в обязательных сценариях.
+ * Проверка модуля сравнения отдельно от эмуляторов: события собираем руками, поэтому можно проверить случаи, которых нет в обязательных сценариях.
  */
 class ChainCheckerTest {
 
@@ -183,12 +184,55 @@ class ChainCheckerTest {
         assertEquals(Stage.SURVEY_STATUS, report.errorStage());
     }
 
-    // ---------- данные для тестов ----------
+    @Test
+    void shouldReportOrderErrorWhenRewardPrecedesStatus() {
+        final var events = chain(message(), RESULT_ACCEPTED, "rewarded", 100);
+        Collections.swap(events, 5, 6);
+
+        final var report = checker.check(run(FailureType.NONE), events, null);
+
+        assertEquals(List.of(ErrorCode.EVENT_OUT_OF_ORDER), codes(report));
+        assertEquals(CheckResult.MISMATCH, find(report, Stage.REWARD).result());
+    }
+
+    @Test
+    void shouldRejectRewardWhenRunIdDiffers() {
+        final var events = chain(message(), RESULT_ACCEPTED, "rewarded", 100);
+        events.set(6, new EmulatorEvent(REWARD_DETERMINED, Source.TET_O_TVET, OffsetDateTime.now(),
+            "P1", "another-run", INTERVIEW, IV_ID, Map.of("amount", 100, "accrued", true)));
+
+        final var report = checker.check(run(FailureType.NONE), events, null);
+
+        assertEquals(List.of(ErrorCode.ID_MISMATCH), codes(report));
+        assertEquals(Stage.REWARD, report.errorStage());
+    }
+
+    @Test
+    void shouldReportMismatchWhenRewardIsFractional() {
+        final var events = chain(message(), RESULT_ACCEPTED, "rewarded", 100);
+        events.set(6, event(REWARD_DETERMINED, Source.TET_O_TVET, Map.of("amount", 100.5, "accrued", true)));
+
+        final var report = checker.check(run(FailureType.NONE), events, null);
+
+        assertEquals(List.of(ErrorCode.AMOUNT_MISMATCH), codes(report));
+        assertEquals("100.5", report.errors().get(0).actual());
+    }
+
+    @Test
+    void shouldDetectDuplicateWhenSameEventIsDeliveredTwice() {
+        final var events = chain(message(), RESULT_ACCEPTED, "rewarded", 100);
+        events.add(events.get(6));
+
+        final var report = checker.check(run(FailureType.NONE), events, null);
+
+        assertEquals(List.of(ErrorCode.DUPLICATE_PROCESSING), codes(report));
+    }
+
 
     private static QaRun run(FailureType failure) {
         return new QaRun(RUN_ID, "P1", "S1", "PR1", null, RunStatus.PENDING,
-                new EmulationSettings("completed", true, failure, null),
-                new Expected("completed", "rewarded", 100), Actual.EMPTY, null, OffsetDateTime.now(), null);
+            new EmulationSettings("completed", true, failure, null),
+            new Expected("completed", "rewarded", 100), Actual.EMPTY, null, OffsetDateTime.now(), null);
     }
 
     private static Map<String, Object> message() {
@@ -202,7 +246,9 @@ class ChainCheckerTest {
         return message;
     }
 
-    /** Цепочка событий; reaction - как «Тет-о-твет» отреагировал на сообщение возврата. */
+    /**
+     * Цепочка событий; reaction - как «Тет-о-твет» отреагировал на сообщение возврата.
+     */
     private static List<EmulatorEvent> chain(Map<String, Object> message, EventType reaction, String status, int amount) {
         List<EmulatorEvent> events = new ArrayList<>();
         events.add(event(INTERVIEW_CREATED, Source.TET_O_TVET, Map.of()));
@@ -220,7 +266,9 @@ class ChainCheckerTest {
     }
 
     private static EmulatorEvent event(EventType type, Source source, Map<String, Object> data) {
-        String ivId = type == INTERVIEW_CREATED ? null : IV_ID;
+        String ivId = type == INTERVIEW_CREATED
+            ? null
+            : IV_ID;
         return new EmulatorEvent(type, source, OffsetDateTime.now(), "P1", RUN_ID, INTERVIEW, ivId, data);
     }
 

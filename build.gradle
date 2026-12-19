@@ -16,7 +16,6 @@ repositories {
 }
 
 dependencies {
-    // HTTP-сервер (лёгкая библиотека, не фреймворк)
     implementation 'io.javalin:javalin:6.7.0'
 
     // JSON
@@ -42,6 +41,7 @@ application {
 }
 
 tasks.withType(JavaCompile).configureEach {
+    options.release = 17
     options.encoding = 'UTF-8'
 }
 
