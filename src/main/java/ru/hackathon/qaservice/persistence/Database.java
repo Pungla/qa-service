@@ -6,9 +6,11 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.sql.Connection;
 import java.sql.SQLException;
 
+import static java.sql.Connection.TRANSACTION_REPEATABLE_READ;
+
 /**
- * Пул соединений и простые обёртки для работы с JDBC.
- * Всё, что должно сохраниться согласованно (запуск + журнал + ошибки), выполняется в одной транзакции.
+ * Пул соединений и простые обёртки для работы с JDBC. Всё, что должно сохраниться согласованно (запуск + журнал + ошибки), выполняется в одной
+ * транзакции.
  */
 public class Database implements AutoCloseable {
 
@@ -28,9 +30,25 @@ public class Database implements AutoCloseable {
         }
     }
 
-    /** Выполнить работу в транзакции: commit при успехе, rollback при любой ошибке. */
+    /**
+     * Выполнить работу в транзакции: commit при успехе, rollback при любой ошибке.
+     */
     public <T> T inTransaction(SqlWork<T> work) {
-        try (Connection connection = dataSource.getConnection()) {
+        return inTransaction(work, false);
+    }
+
+    /**
+     * Все запросы отчёта видят одно состояние БД, даже если между ними завершился запуск.
+     */
+    public <T> T readSnapshot(SqlWork<T> work) {
+        return inTransaction(work, true);
+    }
+
+    private <T> T inTransaction(SqlWork<T> work, boolean snapshot) {
+        try (final var connection = dataSource.getConnection()) {
+            if (snapshot) {
+                connection.setTransactionIsolation(TRANSACTION_REPEATABLE_READ);
+            }
             connection.setAutoCommit(false);
             try {
                 T result = work.run(connection);
@@ -47,7 +65,9 @@ public class Database implements AutoCloseable {
         }
     }
 
-    /** Выполнить чтение без явной транзакции. */
+    /**
+     * Выполнить чтение без явной транзакции.
+     */
     public <T> T withConnection(SqlWork<T> work) {
         try (Connection connection = dataSource.getConnection()) {
             return work.run(connection);

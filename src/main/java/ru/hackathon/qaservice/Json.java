@@ -1,13 +1,15 @@
 package ru.hackathon.qaservice;
 
+import com.fasterxml.jackson.core.StreamReadFeature;
 import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.MapperFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.json.JsonMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 /**
- * Общие настройки Jackson.
- * mapper() - компактный JSON (для БД и разбора запросов), prettyMapper() - с отступами для ответов API.
+ * Общие настройки Jackson. mapper() - компактный JSON (для БД и разбора запросов), prettyMapper() - с отступами для ответов API.
  */
 public final class Json {
 
@@ -26,7 +28,11 @@ public final class Json {
     }
 
     private static ObjectMapper create(boolean pretty) {
-        ObjectMapper mapper = new ObjectMapper();
+        final var mapper = JsonMapper.builder()
+            .enable(StreamReadFeature.STRICT_DUPLICATE_DETECTION)
+            .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS)
+            .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
+            .build();
         mapper.registerModule(new JavaTimeModule());
         mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
         mapper.disable(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE);

@@ -2,20 +2,6 @@ package ru.hackathon.qaservice.emulator.tetotvet;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import ru.hackathon.qaservice.emulator.CompletedSurvey;
-import ru.hackathon.qaservice.emulator.EmulationSettings;
-import ru.hackathon.qaservice.emulator.EmulatorEvent;
-import ru.hackathon.qaservice.emulator.EmulatorException;
-import ru.hackathon.qaservice.emulator.EventType;
-import ru.hackathon.qaservice.emulator.FailureType;
-import ru.hackathon.qaservice.emulator.InterviewRequest;
-import ru.hackathon.qaservice.emulator.ResultFields;
-import ru.hackathon.qaservice.emulator.ResultReceiver;
-import ru.hackathon.qaservice.emulator.Source;
-import ru.hackathon.qaservice.emulator.StartedSurvey;
-import ru.hackathon.qaservice.emulator.SurveyStartRequest;
-import ru.hackathon.qaservice.emulator.SurveyStudioSystem;
-import ru.hackathon.qaservice.emulator.TetOtvetSystem;
 
 import java.time.Clock;
 import java.time.OffsetDateTime;
@@ -35,17 +21,32 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import ru.hackathon.qaservice.emulator.CompletedSurvey;
+import ru.hackathon.qaservice.emulator.EmulationSettings;
+import ru.hackathon.qaservice.emulator.EmulatorEvent;
+import ru.hackathon.qaservice.emulator.EmulatorException;
+import ru.hackathon.qaservice.emulator.EventType;
+import ru.hackathon.qaservice.emulator.FailureType;
+import ru.hackathon.qaservice.emulator.InterviewRequest;
+import ru.hackathon.qaservice.emulator.ResultFields;
+import ru.hackathon.qaservice.emulator.ResultReceiver;
+import ru.hackathon.qaservice.emulator.Source;
+import ru.hackathon.qaservice.emulator.StartedSurvey;
+import ru.hackathon.qaservice.emulator.SurveyStartRequest;
+import ru.hackathon.qaservice.emulator.SurveyStudioSystem;
+import ru.hackathon.qaservice.emulator.TetOtvetSystem;
+
 /**
- * Эмулятор онлайн-панели «Тет-о-твет».
- * Создаёт InterviewUUID, направляет респондента в Survey Studio, принимает возврат результата
- * и по учебным правилам определяет статус и вознаграждение.
- * Здесь воспроизводятся сбои WRONG_STATUS и WRONG_AMOUNT.
+ * Эмулятор онлайн-панели «Тет-о-твет». Создаёт InterviewUUID, направляет респондента в Survey Studio, принимает возврат результата и по учебным
+ * правилам определяет статус и вознаграждение. Здесь воспроизводятся сбои WRONG_STATUS и WRONG_AMOUNT.
  */
 public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(TetOtvetEmulator.class);
 
-    /** Учебное правило: при вознаграждении начисляется 100 условных единиц. */
+    /**
+     * Учебное правило: при вознаграждении начисляется 100 условных единиц.
+     */
     public static final int REWARD_AMOUNT = 100;
     public static final String STATUS_REWARDED = "rewarded";
     public static final String STATUS_NO_REWARD = "no_reward";
@@ -55,10 +56,14 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
     private final long responseTimeoutMs;
     private final Clock clock;
 
-    /** Прохождения, которые сейчас идут: InterviewUUID -> состояние. */
+    /**
+     * Прохождения, которые сейчас идут: InterviewUUID -> состояние.
+     */
     private final Map<String, Interview> interviews = new ConcurrentHashMap<>();
 
-    /** Через этот пул ходим в Survey Studio, чтобы можно было не ждать ответа дольше тайм-аута. */
+    /**
+     * Через этот пул ходим в Survey Studio, чтобы можно было не ждать ответа дольше тайм-аута.
+     */
     private final ExecutorService executor = Executors.newCachedThreadPool(task -> {
         Thread thread = new Thread(task, "tetotvet-call");
         thread.setDaemon(true);
@@ -83,7 +88,7 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
 
             // 1. направляем респондента в Survey Studio и ждём ответ не дольше тайм-аута
             SurveyStartRequest startRequest = new SurveyStartRequest(request.projectId(), request.qaRunId(),
-                    request.profileId(), interview.uuid, request.settings(), this);
+                request.profileId(), interview.uuid, request.settings(), this);
             StartedSurvey started;
             try {
                 started = callWithTimeout(() -> surveyStudio.startSurvey(startRequest));
@@ -111,7 +116,10 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
 
     @Override
     public List<EmulatorEvent> acceptResult(Map<String, Object> message) {
-        Interview interview = interviews.get(asText(message.get(ResultFields.INTERVIEW_UUID)));
+        final var interviewId = message.get(ResultFields.INTERVIEW_UUID);
+        final var interview = interviewId instanceof String id
+            ? interviews.get(id)
+            : null;
 
         String problem = validate(message, interview);
         if (problem != null) {
@@ -132,8 +140,12 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
         // учебные правила из п. 2.4 ТЗ
         boolean completed = SURVEY_COMPLETED.equals(message.get(ResultFields.SURVEY_STATUS));
         boolean eligible = Boolean.TRUE.equals(message.get(ResultFields.REWARD_ELIGIBLE));
-        String status = completed && eligible ? STATUS_REWARDED : STATUS_NO_REWARD;
-        int amount = STATUS_REWARDED.equals(status) ? REWARD_AMOUNT : 0;
+        String status = completed && eligible
+            ? STATUS_REWARDED
+            : STATUS_NO_REWARD;
+        int amount = STATUS_REWARDED.equals(status)
+            ? REWARD_AMOUNT
+            : 0;
 
         // воспроизводимые сбои сценария 5 меняют только фактический результат
         EmulationSettings settings = interview.request.settings();
@@ -155,12 +167,11 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
     }
 
     /**
-     * Собственная проверка сообщения внутри «Тет-о-твет».
-     * QA-сервис на её результат не опирается и проверяет параметры сам.
+     * Собственная проверка сообщения внутри «Тет-о-твет». QA-сервис на её результат не опирается и проверяет параметры сам.
      *
      * @return описание проблемы или null, если сообщение можно обрабатывать
      */
-    private String validate(Map<String, Object> message, Interview interview) {
+    private static String validate(Map<String, Object> message, Interview interview) {
         for (String field : ResultFields.REQUIRED) {
             Object value = message.get(field);
             if (value == null) {
@@ -184,6 +195,13 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
         }
         if (interview.ivId != null && !interview.ivId.equals(message.get(ResultFields.IV_ID))) {
             return "ivId не совпадает с прохождением";
+        }
+        final var settings = interview.request.settings();
+        if (!settings.surveyStatus().equals(message.get(ResultFields.SURVEY_STATUS))) {
+            return "survey_status не совпадает с результатом опроса";
+        }
+        if (!Boolean.valueOf(settings.rewardEligible()).equals(message.get(ResultFields.REWARD_ELIGIBLE))) {
+            return "reward_eligible не совпадает с настройками сценария";
         }
         return null;
     }
@@ -222,13 +240,13 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
         }
         // прохождение не нашли, поэтому идентификаторы берём из самого сообщения
         return new EmulatorEvent(EventType.RESULT_REJECTED, Source.TET_O_TVET, now(),
-                asText(message.get(ResultFields.PROJECT_ID)), asText(message.get(ResultFields.QA_RUN_ID)),
-                asText(message.get(ResultFields.INTERVIEW_UUID)), asText(message.get(ResultFields.IV_ID)), data);
+            asText(message.get(ResultFields.PROJECT_ID)), asText(message.get(ResultFields.QA_RUN_ID)),
+            asText(message.get(ResultFields.INTERVIEW_UUID)), asText(message.get(ResultFields.IV_ID)), data);
     }
 
     private EmulatorEvent event(EventType type, Interview interview, Map<String, Object> data) {
         return new EmulatorEvent(type, Source.TET_O_TVET, now(), interview.request.projectId(),
-                interview.request.qaRunId(), interview.uuid, interview.ivId, data);
+            interview.request.qaRunId(), interview.uuid, interview.ivId, data);
     }
 
     private OffsetDateTime now() {
@@ -236,7 +254,9 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
     }
 
     private static String asText(Object value) {
-        return value == null ? null : value.toString();
+        return value == null
+            ? null
+            : value.toString();
     }
 
     @Override
@@ -244,7 +264,9 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
         executor.shutdownNow();
     }
 
-    /** Состояние одного прохождения внутри «Тет-о-твет». */
+    /**
+     * Состояние одного прохождения внутри «Тет-о-твет».
+     */
     private static final class Interview {
         private final String uuid;
         private final InterviewRequest request;
