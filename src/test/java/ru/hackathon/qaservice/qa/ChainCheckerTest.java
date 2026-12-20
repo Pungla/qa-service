@@ -59,11 +59,11 @@ class ChainCheckerTest {
 
     @Test
     void verdictDoesNotDependOnFailureSetting() {
-        // в настройках указан сбой, но события корректные - значит «Успешно»
+        // в настройках указан сбой, но события корректные - значит "Успешно"
         CheckReport withFlag = checker.check(run(FailureType.NO_CALLBACK), chain(message(), RESULT_ACCEPTED, "rewarded", 100), null);
         assertEquals(RunStatus.SUCCESS, withFlag.status());
 
-        // сбоя в настройках нет, но события возврата нет - значит «Ошибка»
+        // сбоя в настройках нет, но события возврата нет - значит "Ошибка"
         List<EmulatorEvent> noReturn = chain(message(), RESULT_ACCEPTED, "rewarded", 100).subList(0, 3);
         CheckReport withoutFlag = checker.check(run(FailureType.NONE), noReturn, null);
         assertEquals(RunStatus.ERROR, withoutFlag.status());
@@ -123,7 +123,7 @@ class ChainCheckerTest {
 
     @Test
     void acceptingInvalidMessageIsAnError() {
-        // «Тет-о-твет» не должен был принимать сообщение без ivId
+        // "Тет-о-твет" не должен был принимать сообщение без ivId
         Map<String, Object> message = message();
         message.remove("ivId");
 
@@ -247,7 +247,7 @@ class ChainCheckerTest {
     }
 
     /**
-     * Цепочка событий; reaction - как «Тет-о-твет» отреагировал на сообщение возврата.
+     * Цепочка событий; reaction - как "Тет-о-твет" отреагировал на сообщение возврата.
      */
     private static List<EmulatorEvent> chain(Map<String, Object> message, EventType reaction, String status, int amount) {
         List<EmulatorEvent> events = new ArrayList<>();

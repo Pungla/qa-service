@@ -47,6 +47,21 @@ function showMessage(text, isError) {
     message.className = 'message' + (isError ? ' error' : '');
 }
 
+function readExpectedAmount() {
+    const field = el('expected-amount');
+    const text = field.value;
+    if (text === '') {
+        return null;
+    }
+
+    const amount = Number(text);
+    if (!/^[0-9]+$/.test(text) || amount > 1_000_000) {
+        field.focus();
+        throw new Error('Ожидаемая сумма должна быть целым числом от 0 до 1 000 000');
+    }
+    return amount;
+}
+
 // ---------- справочники ----------
 
 async function loadProjects() {
@@ -90,13 +105,13 @@ function onScenarioChange() {
 async function createRun(execute) {
     showMessage('');
     try {
-        const amount = el('expected-amount').value;
+        const expectedAmount = readExpectedAmount();
         const run = await api('POST', '/api/runs', {
             projectId: state.projectId,
             scenarioId: el('scenario').value,
             profileId: el('profile').value,
             expectedStatus: el('expected-status').value,
-            expectedAmount: amount === '' ? null : Number(amount)
+            expectedAmount
         });
         if (execute) {
             await api('POST', `/api/runs/${run.qaRunId}/execute`);

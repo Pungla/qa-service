@@ -8,8 +8,8 @@ public enum FailureType {
     NONE("Без сбоя"),
     NO_CALLBACK("Survey Studio не формирует событие возврата"),
     MISSING_PARAM("Survey Studio не передаёт обязательный параметр"),
-    WRONG_STATUS("«Тет-о-твет» присваивает другой статус"),
-    WRONG_AMOUNT("«Тет-о-твет» определяет другую сумму"),
+    WRONG_STATUS("\"Тет-о-твет\" присваивает другой статус"),
+    WRONG_AMOUNT("\"Тет-о-твет\" определяет другую сумму"),
     NO_RESPONSE("Survey Studio не отвечает на запрос начала прохождения"),
     DUPLICATE_CALLBACK("Survey Studio передаёт событие возврата повторно");
 

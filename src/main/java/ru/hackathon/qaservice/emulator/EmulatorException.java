@@ -1,7 +1,7 @@
 package ru.hackathon.qaservice.emulator;
 
 /**
- * Ошибка внутри эмулятора (например, Survey Studio «не ответил»).
+ * Ошибка внутри эмулятора (например, Survey Studio "не ответил").
  */
 public class EmulatorException extends RuntimeException {
 

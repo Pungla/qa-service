@@ -9,9 +9,9 @@ public enum Stage {
     SURVEY_START("Начало прохождения"),
     SURVEY_COMPLETE("Завершение опроса"),
     SURVEY_STATUS("Статус Survey Studio"),
-    RESULT_RETURN("Возврат в «Тет-о-твет»"),
+    RESULT_RETURN("Возврат в \"Тет-о-твет\""),
     PARAMETERS("Передача параметров"),
-    PROCESSING("Обработка в «Тет-о-твет»"),
+    PROCESSING("Обработка в \"Тет-о-твет\""),
     REWARD("Вознаграждение"),
     RESULT("Итог проверки");
 

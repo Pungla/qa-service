@@ -277,7 +277,7 @@ public class QaService {
             : settings.failureType().name() + (settings.failureValue() != null
                 ? " (" + settings.failureValue() + ")"
                 : "");
-        String actual = "Запуск создан: сценарий " + run.scenarioId() + " «" + scenarioName + "», профиль "
+        String actual = "Запуск создан: сценарий " + run.scenarioId() + " \"" + scenarioName + "\", профиль "
             + run.profileId() + ", сбой: " + failure
             + (run.repeatedFrom() != null
             ? ", повтор запуска " + run.repeatedFrom()

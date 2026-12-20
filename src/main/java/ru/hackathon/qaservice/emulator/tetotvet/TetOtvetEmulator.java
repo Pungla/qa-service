@@ -37,7 +37,7 @@ import ru.hackathon.qaservice.emulator.SurveyStudioSystem;
 import ru.hackathon.qaservice.emulator.TetOtvetSystem;
 
 /**
- * Эмулятор онлайн-панели «Тет-о-твет». Создаёт InterviewUUID, направляет респондента в Survey Studio, принимает возврат результата и по учебным
+ * Эмулятор онлайн-панели "Тет-о-твет". Создаёт InterviewUUID, направляет респондента в Survey Studio, принимает возврат результата и по учебным
  * правилам определяет статус и вознаграждение. Здесь воспроизводятся сбои WRONG_STATUS и WRONG_AMOUNT.
  */
 public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoCloseable {
@@ -167,7 +167,7 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
     }
 
     /**
-     * Собственная проверка сообщения внутри «Тет-о-твет». QA-сервис на её результат не опирается и проверяет параметры сам.
+     * Собственная проверка сообщения внутри "Тет-о-твет". QA-сервис на её результат не опирается и проверяет параметры сам.
      *
      * @return описание проблемы или null, если сообщение можно обрабатывать
      */
@@ -265,7 +265,7 @@ public class TetOtvetEmulator implements TetOtvetSystem, ResultReceiver, AutoClo
     }
 
     /**
-     * Состояние одного прохождения внутри «Тет-о-твет».
+     * Состояние одного прохождения внутри "Тет-о-твет".
      */
     private static final class Interview {
         private final String uuid;
